@@ -1,0 +1,55 @@
+name: Demo screenshots
+
+on:
+  push:
+    paths:
+      - ".github/workflows/demo-screenshots.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Run logic test suite
+        run: python test_logic.py
+      - name: Start Flask application
+        run: |
+          python app.py > flask.log 2>&1 &
+          echo $! > flask.pid
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:5000/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat flask.log
+          exit 1
+      - name: Capture actual browser screenshots
+        run: python .github/scripts/capture_screenshots.py
+      - name: Upload Chapter 9 screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: restaurant-complaint-tracker-chapter-9-screenshots
+          path: screenshots/
+          if-no-files-found: error
+      - name: Upload app log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flask-app-log
+          path: flask.log
+          if-no-files-found: ignore
