@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - ".github/workflows/demo-screenshots.yml"
+      - ".github/scripts/capture_screenshots.py"
   workflow_dispatch:
 
 permissions:
