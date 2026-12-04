@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>P12 | Restaurant Complaint Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#"><span class="brand-mark">P12</span><span><b>FoodSafe</b><small>COMPLAINT TRACKER</small></span></a>
+    <div class="side-label">WORKSPACE</div>
+    <nav id="nav">
+      <button class="nav-link active" data-view="submit"><span>＋</span> New complaint</button>
+      <button class="nav-link" data-view="user"><span>▦</span> User dashboard</button>
+      <button class="nav-link" data-view="handler"><span>◉</span> Handler dashboard</button>
+      <button class="nav-link" data-view="routing"><span>⌁</span> Routing management</button>
+      <button class="nav-link" data-view="analytics"><span>▥</span> Analytics</button>
+    </nav>
+    <div class="sidebar-bottom"><div class="status-dot"></div><span>Local demo environment</span><small>BCS503 · BCS502</small></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><div class="eyebrow">P12 / RESTAURANT SAFETY</div><h1 id="page-title">Submit a complaint</h1></div>
+      <div class="top-actions"><span class="live-pill"><i></i> SYSTEM ONLINE</span><span class="avatar">P</span></div>
+    </header>
+
+    <section class="view active" id="view-submit">
+      <div class="intro-row"><div><h2>Report an issue</h2><p>Submit a structured report. The system validates, classifies and routes it to the responsible zone.</p></div><div class="tag">AUTOMATA + NETWORK ROUTING</div></div>
+      <div class="two-col">
+        <article class="panel">
+          <div class="panel-head"><div><span class="step">01 / REPORT DETAILS</span><h3>Complaint information</h3></div><span class="icon-box">✎</span></div>
+          <form id="complaint-form">
+            <div class="field-grid">
+              <label>Reporter name<input id="reporter-name" required placeholder="e.g. Asha Kumar"></label>
+              <label>Contact number <span class="muted">(optional)</span><input id="reporter-contact" placeholder="+91 98765 43210"></label>
+            </div>
+            <label>Complaint ID <span class="muted">COMP-DDMMYYYY-ABC1234</span><div class="input-action"><input id="complaint-id" required autocomplete="off" placeholder="COMP-04122026-ABC1234"><button type="button" class="btn btn-light" id="generate-id">Generate</button></div></label>
+            <div class="validation-card" id="validation-card"><div class="validation-title"><span class="pulse"></span> LIVE IDENTIFIER VALIDATION</div><div id="validation-result" class="muted">Enter an ID to run DFA and Regex validation.</div><div class="trace" id="dfa-trace"></div></div>
+            <label>Complaint description<textarea id="description" rows="4" required placeholder="Describe the restaurant issue clearly..."></textarea></label>
+            <label>Urgency<select id="urgency"><option>Normal</option><option>High</option><option>Emergency</option></select></label>
+            <div class="classification-preview" id="classification-preview"><span class="muted">Classification preview appears as you type.</span></div>
+            <button class="btn btn-primary btn-block" type="submit">Submit complaint <span>→</span></button>
+            <div id="submit-message" class="message" aria-live="polite"></div>
+          </form>
+        </article>
+        <aside class="panel side-info">
+          <span class="step">02 / AUTOMATED PROCESS</span><h3>What happens next?</h3>
+          <div class="process-list">
+            <div class="process-item"><b>1</b><div><strong>Validate ID</strong><small>DFA state machine + equivalent Regex</small></div></div>
+            <div class="process-item"><b>2</b><div><strong>Classify complaint</strong><small>Five predefined categories and priority</small></div></div>
+            <div class="process-item"><b>3</b><div><strong>Find destination</strong><small>Restaurant prefix → routing table → zone</small></div></div>
+            <div class="process-item"><b>4</b><div><strong>Dispatch handler</strong><small>Availability, capacity, backup and escalation</small></div></div>
+          </div>
+          <div class="note-box"><strong>Identifier format</strong><code>COMP-DDMMYYYY-ABC1234</code><p>Three uppercase restaurant letters followed by four digits. Date must be a real calendar date.</p></div>
+          <div class="category-key"><strong>Five report categories</strong><div><i class="c1"></i> Hygiene <i class="c2"></i> Adulteration <i class="c3"></i> Mislabelling <i class="c4"></i> Foreign-Object <i class="c5"></i> Service</div></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="view-user">
+      <div class="intro-row"><div><h2>Report overview</h2><p>Track complaint volume and monitor the current resolution status.</p></div><button class="btn btn-light refresh">↻ Refresh data</button></div>
+      <div class="stats-grid" id="user-stats"></div>
+      <article class="panel"><div class="panel-head"><div><span class="step">REPORT REGISTER</span><h3>Submitted complaints</h3></div><div class="search-wrap"><input id="report-search" placeholder="Search report / complaint ID"><button class="btn btn-light" id="search-btn">Search</button></div></div><div class="table-wrap"><table><thead><tr><th>Report ID</th><th>Complaint ID</th><th>Category</th><th>Priority</th><th>Zone</th><th>Handler</th><th>Status</th></tr></thead><tbody id="reports-body"></tbody></table></div></article>
+    </section>
+
+    <section class="view" id="view-handler">
+      <div class="intro-row"><div><h2>Handler workspace</h2><p>Review assigned reports and manage officer availability and capacity.</p></div><button class="btn btn-light refresh">↻ Refresh data</button></div>
+      <div class="stats-grid" id="handler-stats"></div>
+      <article class="panel"><div class="panel-head"><div><span class="step">OFFICER DIRECTORY</span><h3>Handler availability & workload</h3></div></div><div class="table-wrap"><table><thead><tr><th>Handler</th><th>Zone</th><th>Workload</th><th>Availability</th><th>Capacity</th><th>Controls</th></tr></thead><tbody id="handlers-body"></tbody></table></div></article>
+      <article class="panel"><div class="panel-head"><div><span class="step">ASSIGNED WORK</span><h3>Reports requiring action</h3></div></div><div class="table-wrap"><table><thead><tr><th>Report</th><th>Category</th><th>Priority</th><th>Handler</th><th>Status</th><th>Update</th></tr></thead><tbody id="handler-reports-body"></tbody></table></div></article>
+    </section>
+
+    <section class="view" id="view-routing">
+      <div class="intro-row"><div><h2>Routing control centre</h2><p>Explicit routing-table lookup with capacity-aware dispatch, backup assignment and escalation.</p></div><button class="btn btn-light refresh">↻ Refresh data</button></div>
+      <div class="stats-grid" id="routing-stats"></div>
+      <article class="panel"><div class="panel-head"><div><span class="step">BCS502 / ROUTING TABLE</span><h3>Restaurant prefix → destination zone</h3></div></div><div class="table-wrap"><table><thead><tr><th>Prefix</th><th>Zone</th><th>Primary handler</th><th>Backup handler</th></tr></thead><tbody id="routes-body"></tbody></table></div></article>
+      <div class="two-col">
+        <article class="panel"><div class="panel-head"><div><span class="step">LIVE CAPACITY</span><h3>Handler load</h3></div></div><div id="load-list" class="load-list"></div></article>
+        <article class="panel"><div class="panel-head"><div><span class="step">EXCEPTION HANDLING</span><h3>Queued reports</h3></div></div><div id="queue-list" class="queue-list"></div></article>
+      </div>
+      <article class="panel"><div class="panel-head"><div><span class="step">DISPATCH AUDIT</span><h3>Recent routing decisions</h3></div></div><div class="table-wrap"><table><thead><tr><th>Report</th><th>Category</th><th>Priority</th><th>Decision</th><th>Created</th></tr></thead><tbody id="decisions-body"></tbody></table></div></article>
+    </section>
+
+    <section class="view" id="view-analytics">
+      <div class="intro-row"><div><h2>Analytics & performance</h2><p>Understand report distribution, resolution progress and critical SLA exposure.</p></div><button class="btn btn-light refresh">↻ Refresh data</button></div>
+      <div class="stats-grid" id="analytics-stats"></div>
+      <div class="chart-grid"><article class="panel chart-panel"><div class="panel-head"><div><span class="step">DISTRIBUTION</span><h3>Reports by zone</h3></div></div><canvas id="zone-chart"></canvas></article><article class="panel chart-panel"><div class="panel-head"><div><span class="step">CLASSIFICATION</span><h3>Reports by category</h3></div></div><canvas id="category-chart"></canvas></article></div>
+      <div class="chart-grid"><article class="panel chart-panel"><div class="panel-head"><div><span class="step">LIFECYCLE</span><h3>Resolution status</h3></div></div><canvas id="status-chart"></canvas></article><article class="panel sla-panel"><span class="step">48-HOUR SLA MONITOR</span><h3>Critical report tracking</h3><div id="sla-details"></div></article></div>
+    </section>
+    <footer> P12 · RESTAURANT COMPLAINT TRACKER <span>ACADEMIC DEMONSTRATION · BCS503 + BCS502</span></footer>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body></html>
